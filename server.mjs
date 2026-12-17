@@ -13,6 +13,15 @@ const app=express(); app.use(express.json({limit:'1mb'}));
 //     dateStrings: true,
 //     allowPublicKeyRetrieval: true
 // });
+// const db = mysql.createPool({
+//     host: process.env.DB_HOST || 'localhost',
+//     port: Number(process.env.DB_PORT || 3306),
+//     user: process.env.DB_USER || 'root',
+//     password: process.env.DB_PASSWORD || '',
+//     database: process.env.DB_NAME || 'neurolearn',
+//     dateStrings: true
+// });
+
 const db = mysql.createPool({
     host: process.env.DB_HOST || 'localhost',
     port: Number(process.env.DB_PORT || 3306),
@@ -46,8 +55,15 @@ route('post','/reminders',async r=>{if(!r.body.title?.trim()||r.body.title.lengt
 route('delete','/reminders/:id',async r=>{await q('DELETE FROM study_reminders WHERE user_id=? AND id=? AND delivered=0',[r.user,r.params.id]);return {ok:true};});
 route('post','/alerts',async r=>{const rows=await q('SELECT id,title FROM study_reminders WHERE user_id=? AND delivered=0 AND remind_at<=NOW()',[r.user]);const alerts=[];for(const x of rows){const result=await q('UPDATE study_reminders SET delivered=1 WHERE id=? AND user_id=? AND delivered=0',[x.id,r.user]);if(result.affectedRows)alerts.push(x.title);}return alerts;});
 // app.listen(3001,'127.0.0.1',()=>console.log('MySQL connected; API http://localhost:3001/api/health'));
+
+// const PORT = process.env.PORT || 3001;
+
+// app.listen(PORT, '0.0.0.0', () => {
+//     console.log(`Server running on port ${PORT}`);
+// });
+
 const PORT = process.env.PORT || 3001;
 
 app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Server running on port ${PORT}`);
+    console.log(`MySQL connected; Server running on port ${PORT}`);
 });
